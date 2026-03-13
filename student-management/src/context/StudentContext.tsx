@@ -24,7 +24,7 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
     setLoading(true);
     try {
       const list = await getStudents();
-      setStudents(list);
+      setStudents(list as Student[]);
     } catch {
       setStudents([]);
     } finally {
@@ -49,7 +49,7 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
       enrollmentDate: student.enrollmentDate,
       phone: student.phone,
     });
-    setStudents((prev) => [created, ...prev]);
+    setStudents((prev) => [created as Student, ...prev]);
   }, []);
 
   const updateStudent = useCallback(async (id: string, updates: Partial<Student>) => {
@@ -64,7 +64,7 @@ export function StudentProvider({ children }: { children: React.ReactNode }) {
       enrollmentDate: updates.enrollmentDate,
       phone: updates.phone,
     });
-    setStudents((prev) => prev.map((s) => (s.id === id ? updated : s)));
+    setStudents((prev) => prev.map((s) => (s.id === id ? (updated as Student) : s)));
   }, []);
 
   const deleteStudent = useCallback(async (id: string) => {

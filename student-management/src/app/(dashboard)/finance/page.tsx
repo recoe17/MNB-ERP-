@@ -35,15 +35,29 @@ const PAYMENT_METHODS = [
   { value: "mobile_money", label: "Mobile Money" },
 ];
 
+type PaymentMethod = "cash" | "transfer" | "mobile_money";
+
+type PaymentFormState = {
+  studentId: string;
+  amount: number;
+  method: PaymentMethod;
+  term: string;
+  receiptNo: string;
+  transactionDate: string;
+  category: string;
+  transactionDescription: string;
+  account: string;
+};
+
 export default function FinancePage() {
   const { payments, feeStructures, classes, addPayment, refresh } = useApp();
   const { students } = useStudents();
   const role = useRole();
   const [showPaymentModal, setShowPaymentModal] = useState(false);
-  const [paymentForm, setPaymentForm] = useState({
+  const [paymentForm, setPaymentForm] = useState<PaymentFormState>({
     studentId: "",
     amount: 0,
-    method: "cash" as const,
+    method: "cash",
     term: "Term 1 2024",
     receiptNo: `RCP-${Date.now().toString().slice(-6)}`,
     transactionDate: new Date().toISOString().split("T")[0],
@@ -561,7 +575,7 @@ export default function FinancePage() {
                     <label className="mb-1 block text-sm font-medium text-slate-700">Transaction Description</label>
                     <select
                       value={paymentForm.method}
-                      onChange={(e) => setPaymentForm((f) => ({ ...f, method: e.target.value as "cash" | "transfer" | "mobile_money" }))}
+                      onChange={(e) => setPaymentForm((f) => ({ ...f, method: e.target.value as PaymentMethod }))}
                       className="w-full rounded-lg border border-slate-300 bg-white px-4 py-2.5 text-slate-700"
                     >
                       {PAYMENT_METHODS.map((m) => (

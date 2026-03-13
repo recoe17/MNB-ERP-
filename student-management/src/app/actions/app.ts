@@ -87,7 +87,7 @@ export async function getPaymentsByDate(date: string) {
 export async function getFinancialSummary(term?: string) {
   const students = await prisma.student.findMany({ where: { status: "Active" }, include: { schoolClass: true } });
   const feeStructures = await prisma.feeStructure.findMany();
-  const payments = await prisma.payment.findMany(term ? { where: { term } } : {});
+  const payments = await prisma.payment.findMany(term ? { where: { term } } : undefined);
 
   let totalReceivable = 0;
   for (const s of students) {

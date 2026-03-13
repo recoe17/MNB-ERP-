@@ -195,8 +195,8 @@ export default function TeacherPage() {
             className="rounded-lg border border-slate-300 px-4 py-2 text-sm"
           >
             <option value="">All classes / Select a class</option>
-            {(teacherClasses.length ? teacherClasses : allClasses).map((c) => (
-              <option key={c.id} value={teacherClasses.length ? (c as any).classId : c.id}>{teacherClasses.length ? (c as any).className : c.name}</option>
+            {classesForSelect.map((c) => (
+              <option key={c.id} value={c.classId}>{c.className}</option>
             ))}
           </select>
         </div>

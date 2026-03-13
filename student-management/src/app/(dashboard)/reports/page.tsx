@@ -13,7 +13,7 @@ export default function ReportsPage() {
   const stats = useMemo(() => {
     const totalFees = payments.reduce((s, p) => s + p.amount, 0);
     return { totalFees };
-  }, [students, payments]);
+  }, [payments]);
 
   return (
     <div className="min-h-screen">
