@@ -1,0 +1,261 @@
+// MNB School Management System - Prisma Schema
+// Database: Neon (PostgreSQL)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+model User {
+  id            String   @id @default(cuid())
+  clerkId       String   @unique
+  email         String   @unique
+  firstName     String?
+  lastName      String?
+  role          String   @default("parent") // admin, teacher, parent, finance
+  imageUrl      String?
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  // Parent links to students
+  students      Student[] @relation("ParentStudents")
+}
+
+model Campus {
+  id        String   @id @default(cuid())
+  name      String
+  createdAt DateTime @default(now())
+
+  classes SchoolClass[]
+}
+
+model Announcement {
+  id        String   @id @default(cuid())
+  title     String
+  content   String
+  createdAt DateTime @default(now())
+}
+
+model Term {
+  id        String   @id @default(cuid())
+  name      String   // e.g. Term 1 2024
+  startDate DateTime
+  endDate   DateTime
+  createdAt DateTime @default(now())
+}
+
+model SchoolClass {
+  id        String   @id @default(cuid())
+  name      String
+  form      String
+  stream    String
+  capacity  Int      @default(35)
+  campusId  String?
+  createdAt DateTime @default(now())
+
+  campus             Campus?             @relation(fields: [campusId], references: [id])
+  students           Student[]
+  feeStructures      FeeStructure[]
+  teacherAssignments TeacherClassAssignment[]
+  teachingMaterials  TeachingMaterial[]
+  lessonPlans        LessonPlan[]
+  homeworkAssignments HomeworkAssignment[]
+  gradeConfigs       GradeConfig[]
+}
+
+model Subject {
+  id        String   @id @default(cuid())
+  name      String
+  code      String   @unique
+  createdAt DateTime @default(now())
+
+  marks               Mark[]
+  teacherAssignments  TeacherClassAssignment[]
+  teachingMaterials   TeachingMaterial[]
+  lessonPlans         LessonPlan[]
+  homeworkAssignments HomeworkAssignment[]
+  gradeConfigs        GradeConfig[]
+}
+
+model TeacherClassAssignment {
+  id          String   @id @default(cuid())
+  classId     String
+  teacherId   String
+  teacherName String
+  subjectId   String?
+  createdAt   DateTime @default(now())
+
+  class   SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject Subject?    @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+}
+
+model Student {
+  id              String   @id @default(cuid())
+  studentId       String   @unique
+  firstName       String
+  lastName        String
+  email           String
+  dateOfBirth     DateTime?
+  gradeLevel      String   // Freshman, Sophomore, etc.
+  major           String
+  status          String   @default("Active") // Active, Inactive, Graduated, Suspended
+  enrollmentDate  DateTime @default(now())
+  phone           String?
+  address         String?
+  parentId        String?
+  classId         String?
+
+  parent             User?                 @relation("ParentStudents", fields: [parentId], references: [id])
+  schoolClass        SchoolClass?          @relation(fields: [classId], references: [id])
+  payments           Payment[]
+  marks              Mark[]
+  attendance         Attendance[]
+  homeworkSubmissions HomeworkSubmission[]
+  disciplinaryRecords DisciplinaryRecord[]
+  recommendations    StudentRecommendation[]
+}
+
+model FeeStructure {
+  id        String   @id @default(cuid())
+  classId   String
+  term      String
+  amount    Float
+  dueDate   DateTime
+
+  class SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+}
+
+model Payment {
+  id         String   @id @default(cuid())
+  studentId  String
+  amount     Float
+  date       DateTime
+  method     String   // cash, transfer, mobile_money
+  receiptNo  String
+  term       String
+  createdAt  DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model Mark {
+  id        String   @id @default(cuid())
+  studentId String
+  subjectId String
+  type      String   // exercise, assignment, test, exam
+  mark      Float
+  maxMark   Float
+  term      String
+  date      DateTime
+  createdAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  subject Subject @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+}
+
+model Attendance {
+  id        String   @id @default(cuid())
+  studentId String
+  date      DateTime
+  status    String   // present, absent, late
+  remarks   String?
+  createdAt DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model TeachingMaterial {
+  id         String   @id @default(cuid())
+  classId    String
+  subjectId  String?
+  teacherId  String
+  title      String
+  description String?
+  url        String?  // link to Drive, etc.
+  type       String   @default("notes") // notes, material
+  createdAt  DateTime @default(now())
+
+  schoolClass SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject     Subject?    @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+}
+
+model LessonPlan {
+  id        String   @id @default(cuid())
+  classId   String
+  subjectId String?
+  teacherId String
+  title     String
+  content   String   @db.Text
+  planDate  DateTime
+  createdAt DateTime @default(now())
+
+  schoolClass SchoolClass @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject     Subject?    @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+}
+
+model HomeworkAssignment {
+  id          String    @id @default(cuid())
+  classId     String
+  subjectId   String?
+  teacherId   String
+  title       String
+  description String?   @db.Text
+  dueDate     DateTime
+  createdAt   DateTime  @default(now())
+
+  schoolClass SchoolClass         @relation(fields: [classId], references: [id], onDelete: Cascade)
+  subject     Subject?            @relation(fields: [subjectId], references: [id], onDelete: SetNull)
+  submissions HomeworkSubmission[]
+}
+
+model HomeworkSubmission {
+  id           String    @id @default(cuid())
+  assignmentId String
+  studentId    String
+  status       String    @default("pending") // pending, submitted, graded
+  submittedAt  DateTime?
+  remarks      String?
+  createdAt    DateTime  @default(now())
+
+  assignment HomeworkAssignment @relation(fields: [assignmentId], references: [id], onDelete: Cascade)
+  student    Student            @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model DisciplinaryRecord {
+  id          String   @id @default(cuid())
+  studentId   String
+  teacherId   String
+  type        String   // verbal_warning, written_warning, suspension, etc.
+  description String   @db.Text
+  date        DateTime
+  createdAt   DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model StudentRecommendation {
+  id          String   @id @default(cuid())
+  studentId   String
+  teacherId   String
+  type        String   // award, remedial
+  description String   @db.Text
+  createdAt   DateTime @default(now())
+
+  student Student @relation(fields: [studentId], references: [id], onDelete: Cascade)
+}
+
+model GradeConfig {
+  id         String   @id @default(cuid())
+  subjectId  String?
+  classId    String?
+  passMark   Float    @default(40)
+  createdAt  DateTime @default(now())
+
+  subject     Subject?     @relation(fields: [subjectId], references: [id], onDelete: Cascade)
+  schoolClass SchoolClass? @relation(fields: [classId], references: [id], onDelete: Cascade)
+}
