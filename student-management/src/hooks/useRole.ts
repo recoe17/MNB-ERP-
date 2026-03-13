@@ -5,6 +5,6 @@ import { UserRole } from "@/types";
 
 export function useRole(): UserRole {
   const { user } = useUser();
-  const role = (user?.publicMetadata?.role as UserRole) || "parent";
+  const role = (user?.publicMetadata?.role as UserRole) || "admin";
   return role;
 }
